@@ -14,3 +14,7 @@ palette:
 .incbin "portazur.pal"
 palette_end:
 .ends
+
+.section ".rosprite" superfree
+.include "sprites_data.as"
+.ends
