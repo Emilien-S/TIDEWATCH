@@ -3,7 +3,7 @@ $(error "PVSNESLIB_HOME must point to the PVSnesLib installation directory")
 endif
 
 export ROMNAME := tidewatch_snes_test
-export ROMTITLE := TIDEWATCH PORT AZUR 16 BIT
+export ROMTITLE := TIDEWATCH PORT AZUR
 SRC := ./src
 
 include ${PVSNESLIB_HOME}/devkitsnes/snes_rules
