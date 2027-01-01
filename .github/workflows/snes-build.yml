@@ -39,6 +39,9 @@ jobs:
           echo "PVSNESLIB_HOME=$PVSNESLIB_HOME" >> "$GITHUB_ENV"
           make -C "$PVSNESLIB_HOME" release
 
+      - name: Install pixel-art generator dependency
+        run: python3 -m pip install --user pillow
+
       - name: Compile TIDEWATCH SNES ROM
         shell: bash
         run: |
