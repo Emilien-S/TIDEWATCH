@@ -1,7 +1,11 @@
 /*
  * TIDEWATCH - SNES proof of concept
  * PVSnesLib / C
- * Controls: D-pad moves, A collects a nearby parcel.
+ * D-pad: move | A: collect a parcel when adjacent.
+ *
+ * This build deliberately uses the SNES text console. It validates
+ * the playable map and mission loop before replacing glyphs with
+ * custom 16-bit tile graphics and sprites.
  */
 #include <snes.h>
 
@@ -16,25 +20,29 @@ typedef struct {
 } Parcel;
 
 static Parcel parcels[MAX_PARCELS] = {
-    {7, 9, 0},
-    {24, 13, 0},
-    {15, 20, 0}
+    {10, 12, 0},
+    {21, 14, 0},
+    {15, 21, 0}
 };
 
 static u8 player_x = 15;
-static u8 player_y = 5;
+static u8 player_y = 11;
 static u8 collected_count = 0;
 static u16 previous_pad = 0;
 
+static u8 in_building(u8 x, u8 y)
+{
+    if (y >= 6 && y <= 10 && x >= 2 && x <= 8) return 1;
+    if (y >= 6 && y <= 10 && x >= 23 && x <= 29) return 1;
+    if (y >= 17 && y <= 21 && x >= 2 && x <= 8) return 1;
+    if (y >= 17 && y <= 21 && x >= 23 && x <= 29) return 1;
+    return 0;
+}
+
 static u8 is_blocked(u8 x, u8 y)
 {
-    /* Street boundaries and two building footprints. */
-    if (x < 2 || x > 29 || y < 4 || y > 23) return 1;
-    if (y >= 5 && y <= 8 && x >= 3 && x <= 10) return 1;
-    if (y >= 5 && y <= 8 && x >= 21 && x <= 28) return 1;
-    if (y >= 17 && y <= 22 && x >= 3 && x <= 9) return 1;
-    if (y >= 17 && y <= 22 && x >= 23 && x <= 28) return 1;
-    return 0;
+    if (x < 1 || x > 30 || y < 4 || y > 23) return 1;
+    return in_building(x, y);
 }
 
 static void draw_at(u8 x, u8 y, const char *text)
@@ -44,34 +52,30 @@ static void draw_at(u8 x, u8 y, const char *text)
 
 static void draw_scene(void)
 {
-    u8 y;
-    u8 i;
-    char blank[SCREEN_W + 1];
+    u8 x, y, i;
     char row[SCREEN_W + 1];
 
-    for (i = 0; i < SCREEN_W; i++) blank[i] = ' ';
-    blank[SCREEN_W] = 0;
-    for (y = 0; y < SCREEN_H; y++) draw_at(0, y, blank);
-
-    draw_at(0, 0, "TIDEWATCH - SNES TEST BUILD");
-    draw_at(0, 1, "PORT AZUR / DELIVERY RUN");
-    draw_at(0, 3, "  BUILDINGS       ROAD       BUILDINGS");
+    draw_at(0, 0, "TIDEWATCH / PORT AZUR");
+    draw_at(0, 1, "DELIVERY RUN - SNES TEST");
+    draw_at(0, 3, "BUILDINGS     STREET     BUILDINGS");
 
     for (y = 4; y < 24; y++) {
-        u8 x;
         for (x = 0; x < SCREEN_W; x++) {
-            row[x] = (x == 0 || x == 1 || x == 30 || x == 31) ? '#' : ' ';
-            if (y == 4 || y == 23) row[x] = '-';
-            if (x == 12 || x == 19) row[x] = '.';
+            char tile = ' ';
+            if (x == 0 || x == 31) tile = '|';
+            if (x == 10 || x == 21) tile = ':';
+            if (y == 4 || y == 23) tile = '-';
+            if (in_building(x, y)) tile = '#';
+            row[x] = tile;
         }
         row[SCREEN_W] = 0;
         draw_at(0, y, row);
     }
 
-    draw_at(3, 5, "[SHOP]");
-    draw_at(22, 5, "[HOUSES]");
-    draw_at(3, 18, "[BLOCK]");
-    draw_at(23, 18, "[BLOCK]");
+    draw_at(3, 7, "SHOP");
+    draw_at(24, 7, "HOME");
+    draw_at(3, 18, "CAFE");
+    draw_at(24, 18, "DOCK");
 
     for (i = 0; i < MAX_PARCELS; i++) {
         if (!parcels[i].collected) {
@@ -83,15 +87,15 @@ static void draw_scene(void)
     }
 
     draw_at(player_x, player_y, "@");
-    draw_at(0, 25, "D-PAD: MOVE    A: PICK UP");
+    draw_at(0, 25, "D-PAD MOVE   A COLLECT");
     if (collected_count == MAX_PARCELS) {
-        draw_at(0, 26, "MISSION COMPLETE! 3/3 PARCELS");
+        draw_at(0, 26, "MISSION COMPLETE - 3/3");
     } else {
         draw_at(0, 26, "PARCELS:");
         if (collected_count == 0) draw_at(9, 26, "0/3");
-        if (collected_count == 1) draw_at(9, 26, "1/3");
-        if (collected_count == 2) draw_at(9, 26, "2/3");
-        draw_at(14, 26, "FIND ALL THREE");
+        else if (collected_count == 1) draw_at(9, 26, "1/3");
+        else if (collected_count == 2) draw_at(9, 26, "2/3");
+        draw_at(14, 26, "FIND THE OTHERS");
     }
 }
 
