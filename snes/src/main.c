@@ -44,14 +44,12 @@ static void collect_nearby(void) {
  }
 }
 int main(void) {
- bgInitTileSet(1,&patterns,&palette,0,(&patterns_end-&patterns),
+ bgInitTileSet(0,&patterns,&palette,0,(&patterns_end-&patterns),
                (&palette_end-&palette),BG_16COLORS,0x4000);
- bgInitMapSet(1,&map,(&map_end-&map),SC_32x32,0x1000);
- consoleInitDefaultText(0);
+ bgInitMapSet(0,&map,(&map_end-&map),SC_32x32,0x0000);
  setMode(BG_MODE1,0);
- bgSetDisable(2);
- bgSetEnable(0); bgSetEnable(1); setScreenOn();
- draw_hud();
+ bgSetDisable(1); bgSetDisable(2);
+ bgSetEnable(0); setScreenOn();
  while(1) {
   u16 pad=padsCurrent(0), pressed=pad&(u16)~previous_pad;
   u8 nx=player_x,ny=player_y;
@@ -61,7 +59,7 @@ int main(void) {
   if(pressed&KEY_DOWN)ny++;
   if(!is_blocked(nx,ny)){player_x=nx;player_y=ny;}
   if(pressed&KEY_A)collect_nearby();
-  previous_pad=pad; draw_hud(); WaitForVBlank();
+  previous_pad=pad; WaitForVBlank();
  }
  return 0;
 }
