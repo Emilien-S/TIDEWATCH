@@ -1,0 +1,60 @@
+name: TIDEWATCH - SNES ROM build
+
+on:
+  push:
+    branches:
+      - "prototype/validation-3d-snes"
+    paths:
+      - "snes/**"
+      - ".github/workflows/snes-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-snes-rom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout TIDEWATCH
+        uses: actions/checkout@v4
+
+      - name: Install PVSnesLib build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-12 g++-12 cmake make git doxygen zip
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12 90
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 90
+
+      - name: Checkout PVSnesLib with submodules
+        uses: actions/checkout@v4
+        with:
+          repository: alekmaul/pvsneslib
+          ref: master
+          path: pvsneslib
+          submodules: recursive
+
+      - name: Build PVSnesLib toolchain
+        shell: bash
+        run: |
+          export PVSNESLIB_HOME="$GITHUB_WORKSPACE/pvsneslib"
+          echo "PVSNESLIB_HOME=$PVSNESLIB_HOME" >> "$GITHUB_ENV"
+          make -C "$PVSNESLIB_HOME" release
+
+      - name: Compile TIDEWATCH SNES ROM
+        shell: bash
+        run: |
+          make -C snes clean || true
+          make -C snes
+
+      - name: Verify ROM output
+        run: |
+          test -s snes/tidewatch_snes_test.sfc
+          file snes/tidewatch_snes_test.sfc
+          ls -lh snes/tidewatch_snes_test.sfc
+
+      - name: Upload SNES ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIDEWATCH-SNES-TEST-ROM
+          path: snes/tidewatch_snes_test.sfc
+          if-no-files-found: error
+          retention-days: 30
