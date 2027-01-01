@@ -1,65 +1,87 @@
 #include <snes.h>
+#include "sprites.inc"
+
 extern char patterns, patterns_end;
 extern char palette, palette_end;
 extern char map, map_end;
+
 #define MAX_PARCELS 3
-typedef struct { u8 x,y,collected; } Parcel;
-static Parcel parcels[3]={{10,12,0},{21,14,0},{15,21,0}};
-static u8 player_x=15, player_y=13, collected_count=0;
-static u16 previous_pad=0;
-static u8 in_building(u8 x,u8 y) {
- if(y>=6&&y<=10&&x>=2&&x<=8)return 1;
- if(y>=6&&y<=10&&x>=23&&x<=29)return 1;
- if(y>=17&&y<=21&&x>=2&&x<=8)return 1;
- if(y>=17&&y<=21&&x>=23&&x<=29)return 1;
- return 0;
+typedef struct { u16 x, y; u8 collected; } Parcel;
+static Parcel parcels[MAX_PARCELS] = {
+    {72, 112, 0}, {176, 112, 0}, {120, 160, 0}
+};
+static u16 player_x = 112, player_y = 96;
+static u16 previous_pad = 0;
+static u8 collected_count = 0;
+
+static u8 blocked(u16 x, u16 y) {
+    /* Keep the courier on the road and sidewalks, outside building footprints. */
+    if (x < 8 || x > 216 || y < 40 || y > 184) return 1;
+    if ((y < 104 || y > 128) && (x < 88 || x > 168)) return 1;
+    return 0;
 }
-static u8 is_blocked(u8 x,u8 y) {
- if(x<1||x>30||y<4||y>23)return 1;
- return in_building(x,y);
+
+static void draw_sprites(void) {
+    u8 i;
+    oamSet(0, player_x, player_y, 3, 0, 0, 0, 0);
+    oamSetEx(0, OBJ_SMALL, OBJ_SHOW);
+    for (i = 0; i < MAX_PARCELS; i++) {
+        u16 x = parcels[i].collected ? 250 : parcels[i].x;
+        u16 y = parcels[i].collected ? 220 : parcels[i].y;
+        oamSet(i + 1, x, y, 2, 0, 0, 16, 0);
+        oamSetEx(i + 1, OBJ_SMALL, parcels[i].collected ? OBJ_HIDE : OBJ_SHOW);
+    }
 }
-static void draw_hud(void) {
- consoleDrawText(0,0,"TIDEWATCH / PORT AZUR");
- consoleDrawText(0,1,"DELIVERY RUN - SNES 16 BIT");
- consoleDrawText(0,25,"D-PAD MOVE   A: COLLECT");
- if(collected_count==3) {
-  consoleDrawText(0,26,"DELIVERY COMPLETE! 3/3");
-  consoleDrawText(0,27,"PORT AZUR THANKS YOU!");
- } else {
-  consoleDrawText(0,26,"PARCELS:");
-  if(collected_count==0)consoleDrawText(9,26,"0/3");
-  else if(collected_count==1)consoleDrawText(9,26,"1/3");
-  else consoleDrawText(9,26,"2/3");
-  consoleDrawText(14,26,"FIND THE PACKAGES");
- }
-}
+
 static void collect_nearby(void) {
- u8 i;
- for(i=0;i<MAX_PARCELS;i++) if(!parcels[i].collected) {
-  s16 dx=(s16)player_x-(s16)parcels[i].x;
-  s16 dy=(s16)player_y-(s16)parcels[i].y;
-  if(dx>=-1&&dx<=1&&dy>=-1&&dy<=1) {
-   parcels[i].collected=1; collected_count++; return;
-  }
- }
+    u8 i;
+    for (i = 0; i < MAX_PARCELS; i++) {
+        if (!parcels[i].collected) {
+            s16 dx = (s16)player_x - (s16)parcels[i].x;
+            s16 dy = (s16)player_y - (s16)parcels[i].y;
+            if (dx >= -20 && dx <= 20 && dy >= -20 && dy <= 20) {
+                parcels[i].collected = 1;
+                collected_count++;
+                return;
+            }
+        }
+    }
 }
+
 int main(void) {
- bgInitTileSet(0,&patterns,&palette,0,(&patterns_end-&patterns),
-               (&palette_end-&palette),BG_16COLORS,0x4000);
- bgInitMapSet(0,&map,(&map_end-&map),SC_32x32,0x0000);
- setMode(BG_MODE1,0);
- bgSetDisable(1); bgSetDisable(2);
- bgSetEnable(0); setScreenOn();
- while(1) {
-  u16 pad=padsCurrent(0), pressed=pad&(u16)~previous_pad;
-  u8 nx=player_x,ny=player_y;
-  if(pressed&KEY_LEFT)nx--;
-  if(pressed&KEY_RIGHT)nx++;
-  if(pressed&KEY_UP)ny--;
-  if(pressed&KEY_DOWN)ny++;
-  if(!is_blocked(nx,ny)){player_x=nx;player_y=ny;}
-  if(pressed&KEY_A)collect_nearby();
-  previous_pad=pad; WaitForVBlank();
- }
- return 0;
+    bgInitTileSet(0, &patterns, &palette, 0, (&patterns_end - &patterns),
+                  (&palette_end - &palette), BG_16COLORS, 0x4000);
+    bgInitMapSet(0, &map, (&map_end - &map), SC_32x32, 0x0000);
+
+    oamInitGfxSet(&sprites_til, (&sprites_tilend - &sprites_til),
+                  &sprites_pal, (&sprites_palend - &sprites_pal),
+                  0, 0x0000, OBJ_SIZE32_L64);
+
+    setMode(BG_MODE1, 0);
+    bgSetDisable(1);
+    bgSetDisable(2);
+    bgSetEnable(0);
+    setScreenOn();
+
+    while (1) {
+        u16 pad = padsCurrent(0);
+        u16 pressed = pad & (u16)~previous_pad;
+        u16 nx = player_x, ny = player_y;
+
+        if (pad & KEY_LEFT)  nx = (nx > 2) ? nx - 2 : 0;
+        if (pad & KEY_RIGHT) nx += 2;
+        if (pad & KEY_UP)    ny = (ny > 2) ? ny - 2 : 0;
+        if (pad & KEY_DOWN)  ny += 2;
+
+        if (!blocked(nx, ny)) {
+            player_x = nx;
+            player_y = ny;
+        }
+        if (pressed & KEY_A) collect_nearby();
+
+        draw_sprites();
+        previous_pad = pad;
+        WaitForVBlank();
+    }
+    return 0;
 }
