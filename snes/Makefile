@@ -23,7 +23,7 @@ sprites.png: tools/generate_sprites.py
 	python3 tools/generate_sprites.py
 
 sprites.pic: sprites.png
-	$(GFXCONV) -s 32 -o 16 -u 16 -t bmp -i $<
+	$(GFXCONV) -s 32 -o 16 -u 16 -t png -i $<
 
 buildActual: pixel-art $(OFILES) $(ROMNAME).sfc
 
