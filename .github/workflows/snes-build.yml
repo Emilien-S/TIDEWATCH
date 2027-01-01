@@ -48,6 +48,13 @@ jobs:
           make -C snes clean || true
           make -C snes
 
+      - name: Show SNES build log
+        if: always()
+        run: |
+          if [ -f snes/tidewatch_snes_test.log ]; then cat snes/tidewatch_snes_test.log; else echo "Build log not found"; fi
+          echo "Generated files:"
+          find snes -maxdepth 2 -type f -printf "%p %s bytes\\n"
+
       - name: Verify ROM output
         run: |
           test -s snes/tidewatch_snes_test.sfc
