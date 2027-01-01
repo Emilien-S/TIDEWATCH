@@ -11,7 +11,7 @@ include ${PVSNESLIB_HOME}/devkitsnes/snes_rules
 .PHONY: all clean pixel-art buildActual
 all: pixel-art buildWithSummary
 
-pixel-art: portazur.pic
+pixel-art: portazur.pic sprites.pic
 
 portazur.png: tools/generate_portazur.py
 	python3 tools/generate_portazur.py
@@ -19,7 +19,13 @@ portazur.png: tools/generate_portazur.py
 portazur.pic: portazur.png
 	$(GFXCONV) -s 8 -o 16 -u 16 -e 0 -p -m -i $<
 
-buildActual: pixel-art $(OBJS) $(ROMNAME).sfc
+sprites.png: tools/generate_sprites.py
+	python3 tools/generate_sprites.py
+
+sprites.pic: sprites.png
+	$(GFXCONV) -s 32 -o 16 -u 16 -t bmp -i $<
+
+buildActual: pixel-art $(OFILES) $(ROMNAME).sfc
 
 clean: cleanBuildRes cleanRom cleanGfx
-	rm -f portazur.png
+	rm -f portazur.png sprites.png
