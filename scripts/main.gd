@@ -24,7 +24,7 @@ func _ready() -> void:
     _build_pedestrians()
     _build_mission_items()
     _build_touch_hud()
-    status.text = "TIDEWATCH 2.3  •  PORT AZUR  •  F : ENTRER / SORTIR DES COMMERCES"
+    _update_status()
 
 func _process(delta: float) -> void:
     elapsed += delta
@@ -397,7 +397,8 @@ func _build_touch_hud() -> void:
     var turn_right := _button("R")
     var view := _button("V")
     var interact := _button("F")
-    for button in [left, up, down, right, turn_left, turn_right, view, interact]:
+    var collect := _button("E")
+    for button in [left, up, down, right, turn_left, turn_right, view, interact, collect]:
         controls.add_child(button)
     left.button_down.connect(func(): player.set_move_axis(Vector2(-1, 0)))
     left.button_up.connect(func(): player.set_move_axis(Vector2.ZERO))
@@ -411,6 +412,7 @@ func _build_touch_hud() -> void:
     turn_right.pressed.connect(func(): player.rotate_camera(0.45))
     view.pressed.connect(player.toggle_camera)
     interact.pressed.connect(_interact_shop)
+    collect.pressed.connect(_collect_nearby_parcel)
 
 func _button(label: String) -> Button:
     var button := Button.new()
