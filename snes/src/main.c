@@ -46,7 +46,7 @@ static void collect_nearby(void) {
 int main(void) {
  bgInitTileSet(1,&patterns,&palette,0,(&patterns_end-&patterns),
                (&palette_end-&palette),BG_16COLORS,0x4000);
- bgInitMapSet(1,&map,(&map_end-&map),SC_32x32,0x0000);
+ bgInitMapSet(1,&map,(&map_end-&map),SC_32x32,0x1000);
  consoleInitDefaultText(0);
  setMode(BG_MODE1,0);
  bgSetDisable(2);
