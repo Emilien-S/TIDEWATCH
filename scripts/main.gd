@@ -5,12 +5,15 @@ extends Node3D
 
 var traffic: Array[Dictionary] = []
 var pedestrians: Array[Dictionary] = []
+var mission_items: Array[Dictionary] = []
+var parcels_collected := 0
 var elapsed := 0.0
 var inside_shop := false
 var shop_entry := Vector3(-6.8, 0.0, -1.7)
 var facade_materials: Array[StandardMaterial3D] = []
 var _v_was_down := false
 var _f_was_down := false
+var _e_was_down := false
 
 func _ready() -> void:
     _load_materials()
@@ -19,6 +22,7 @@ func _ready() -> void:
     _build_shop_interior()
     _build_traffic()
     _build_pedestrians()
+    _build_mission_items()
     _build_touch_hud()
     status.text = "TIDEWATCH 2.3  •  PORT AZUR  •  F : ENTRER / SORTIR DES COMMERCES"
 
@@ -32,6 +36,9 @@ func _process(delta: float) -> void:
     if Input.is_physical_key_pressed(KEY_F) and not _f_was_down:
         _interact_shop()
     _f_was_down = Input.is_physical_key_pressed(KEY_F)
+    if Input.is_physical_key_pressed(KEY_E) and not _e_was_down:
+        _collect_nearby_parcel()
+    _e_was_down = Input.is_physical_key_pressed(KEY_E)
 
 func _load_materials() -> void:
     for path in ["res://textures/facade_sable.svg", "res://textures/facade_terracotta.svg", "res://textures/facade_ivoire.svg"]:
