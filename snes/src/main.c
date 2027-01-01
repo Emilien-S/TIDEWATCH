@@ -55,7 +55,7 @@ int main(void) {
 
     oamInitGfxSet(&sprites_til, (&sprites_tilend - &sprites_til),
                   &sprites_pal, (&sprites_palend - &sprites_pal),
-                  0, 0x0000, OBJ_SIZE32_L64);
+                  128, 0x6000, OBJ_SIZE32_L64);
 
     setMode(BG_MODE1, 0);
     bgSetDisable(1);
