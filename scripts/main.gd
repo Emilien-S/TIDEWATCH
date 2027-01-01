@@ -180,6 +180,47 @@ func _interact_shop() -> void:
         inside_shop = true
         status.text = "ÉPICERIE • INTÉRIEUR • F : sortir"
 
+func _build_mission_items() -> void:
+    var positions := [Vector3(-5.4, 0.0, -12.0), Vector3(5.4, 0.0, 0.0), Vector3(-5.4, 0.0, 30.0)]
+    var colors := [Color("#d9a441"), Color("#5e91a4"), Color("#a65d4c")]
+    for i in range(positions.size()):
+        var root := Node3D.new()
+        root.name = "Parcel_%d" % (i + 1)
+        root.position = positions[i]
+        add_child(root)
+        _box_child(root, "ParcelBox", Vector3(0, 0.42, 0), Vector3(0.72, 0.72, 0.72), colors[i])
+        _box_child(root, "ParcelBand", Vector3(0, 0.42, -0.37), Vector3(0.13, 0.74, 0.025), Color("#f0e5c9"))
+        var marker := Label3D.new()
+        marker.text = "COLIS %d" % (i + 1)
+        marker.position = Vector3(0, 1.15, 0)
+        marker.font_size = 28
+        marker.modulate = Color("#fff1c8")
+        root.add_child(marker)
+        mission_items.append({"node": root, "collected": false})
+
+func _collect_nearby_parcel() -> void:
+    if inside_shop:
+        return
+    for item in mission_items:
+        if bool(item["collected"]):
+            continue
+        var parcel: Node3D = item["node"]
+        if player.global_position.distance_to(parcel.global_position + Vector3(0, 0.5, 0)) <= 2.4:
+            item["collected"] = true
+            parcel.visible = false
+            parcels_collected += 1
+            _update_status()
+            return
+    _update_status("Approche-toi d'un colis pour le récupérer.")
+
+func _update_status(message: String = "") -> void:
+    if message != "":
+        status.text = message
+    elif parcels_collected == 3:
+        status.text = "MISSION TERMINÉE • 3/3 COLIS • PORT AZUR"
+    else:
+        status.text = "MISSION : récupérer les colis • %d/3 | F : commerce | E : ramasser" % parcels_collected
+
 func _build_traffic() -> void:
     _car(Vector3(-2.2, 0.0, -18), Color("#b94d3c"), 1)
     _car(Vector3(2.2, 0.0, 8), Color("#d8d0b9"), -1)
