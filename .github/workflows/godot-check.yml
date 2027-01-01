@@ -1,0 +1,21 @@
+name: TIDEWATCH - Godot headless checks
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  godot-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8
+          use-dotnet: false
+      - name: Check project import
+        run: godot --headless --editor --path . --quit
+      - name: Run main scene
+        run: godot --headless --path . --quit-after 120
