@@ -53,6 +53,7 @@ int main(void) {
                   (&palette_end - &palette), BG_16COLORS, 0x4000);
     bgInitMapSet(0, &map, (&map_end - &map), SC_32x32, 0x0000);
 
+    oamInit();
     oamInitGfxSet(&sprites_til, (&sprites_tilend - &sprites_til),
                   &sprites_pal, (&sprites_palend - &sprites_pal),
                   0, 0x6000, OBJ_SIZE32_L64);
