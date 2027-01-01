@@ -17,6 +17,8 @@ jobs:
           use-dotnet: false
       - name: Confirm Godot installation
         run: godot --version
+      - name: Download free CC0 city models
+        run: bash tools/fetch_assets.sh
       - name: Verify project files are present
         run: |
           test -f project.godot || (echo "Le projet Godot doit être ajouté à la racine du dépôt." && exit 1)
@@ -24,3 +26,9 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Run main scene
         run: godot --headless --path . --quit-after 120
+      - name: Publish CC0 model pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIDEWATCH-CC0-3D-assets
+          path: assets/cc0_city_kit/
+          if-no-files-found: error
