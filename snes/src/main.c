@@ -28,7 +28,8 @@ static void draw_sprites(void) {
     for (i = 0; i < MAX_PARCELS; i++) {
         u16 x = parcels[i].collected ? 250 : parcels[i].x;
         u16 y = parcels[i].collected ? 220 : parcels[i].y;
-        oamSet(i + 1, x, y, 2, 0, 0, 16, 0);
+        /* Second 32x32 cell starts at tile 4 in the converted 128px row. */
+        oamSet(i + 1, x, y, 2, 0, 0, 4, 0);
         oamSetEx(i + 1, OBJ_SMALL, parcels[i].collected ? OBJ_HIDE : OBJ_SHOW);
     }
 }
